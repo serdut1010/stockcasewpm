@@ -33,8 +33,18 @@ function initAuthentication() {
 
     logoutBtn.addEventListener("click", async () => {
         if (confirm("Apakah Anda yakin ingin keluar dari sistem admin?")) {
-            await db.auth.signOut();
-            window.location.replace("login.html");
+            try {
+                const { error } = await db.auth.signOut({ scope: "local" });
+                if (error) throw error;
+
+                const { data: { session } } = await db.auth.getSession();
+                if (session) throw new Error("Sesi login masih aktif setelah logout.");
+
+                window.location.replace("login.html");
+            } catch (error) {
+                console.error("Gagal mengakhiri sesi admin:", error);
+                alert("Gagal keluar dari sistem. Periksa koneksi internet, lalu coba lagi.");
+            }
         }
     });
 }
